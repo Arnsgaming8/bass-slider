@@ -248,19 +248,42 @@
       playBtn.classList.add('playing');
     }
 
+    const FADE_TIME = 0.03; // seconds: short fade-out stops the speaker pop
+
     function stopSound() {
-      if (oscillator) {
-        try { oscillator.stop(); } catch (_) {}
-        oscillator.disconnect();
-        oscillator = null;
-      }
-      if (gainNode) {
-        gainNode.disconnect();
-        gainNode = null;
-      }
+      if (!isPlaying) return;
       isPlaying = false;
       playBtn.textContent = '\u25B6 Play';
       playBtn.classList.remove('playing');
+
+      const osc = oscillator;
+      const gain = gainNode;
+      oscillator = null;
+      gainNode = null;
+      if (!osc || !gain) return;
+
+      const cleanup = () => {
+        try { osc.disconnect(); } catch (_) {}
+        try { gain.disconnect(); } catch (_) {}
+      };
+      osc.onended = cleanup;
+
+      const c = osc.context;
+      try {
+        if (c.state === 'running') {
+          const now = c.currentTime;
+          gain.gain.cancelScheduledValues(now);
+          gain.gain.setValueAtTime(gain.gain.value, now);
+          gain.gain.linearRampToValueAtTime(0, now + FADE_TIME);
+          osc.stop(now + FADE_TIME + 0.01);
+        } else {
+          // A suspended or closed context plays no sound, so no fade is needed.
+          gain.gain.value = 0;
+          osc.stop();
+        }
+      } catch (_) {
+        cleanup();
+      }
     }
 
     function togglePlay() {
