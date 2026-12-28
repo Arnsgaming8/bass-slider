@@ -199,6 +199,7 @@
     let oscillator = null;
     let gainNode = null;
     let isPlaying = false;
+    let fadeInStart = 0; // context time when the gain fade-in began
 
     const slider = document.getElementById('freqSlider');
     const freqDisplay = document.getElementById('freqDisplay');
@@ -233,6 +234,8 @@
     }
 
     const FADE_TIME = 0.03; // seconds: short fades stop the speakers from popping
+    const STOP_LEAD = 0.01; // seconds: start the fade-out just ahead of the audio thread
+    const MAX_GAIN = 0.5;
 
     function startSound() {
       const c = getCtx();
@@ -241,10 +244,11 @@
       gainNode = c.createGain();
       oscillator.type = document.querySelector('.wave-btn.active').dataset.wave;
       const now = c.currentTime;
+      fadeInStart = now;
       oscillator.frequency.setValueAtTime(parseFloat(slider.value), now);
       // Start silent and fade in, so square and saw waves do not pop.
       gainNode.gain.setValueAtTime(0, now);
-      gainNode.gain.linearRampToValueAtTime(0.5, now + FADE_TIME);
+      gainNode.gain.linearRampToValueAtTime(MAX_GAIN, now + FADE_TIME);
       oscillator.connect(gainNode);
       gainNode.connect(c.destination);
       oscillator.start();
@@ -274,15 +278,24 @@
       const c = osc.context;
       try {
         if (c.state === 'running') {
-          const now = c.currentTime;
-          if (typeof gain.gain.cancelAndHoldAtTime === 'function') {
-            gain.gain.cancelAndHoldAtTime(now);
+          // Do not use cancelAndHoldAtTime or cancelScheduledValues here.
+          // Chrome's cancelAndHoldAtTime can drop the gain to 0 in one sample
+          // (crbug.com/597108084), and changing a ramp that is still playing
+          // can make a step. Only add ramps that start after the old ones.
+          const fadeEnd = fadeInStart + FADE_TIME;
+          // The audio thread can already be rendering a little past currentTime,
+          // so start the change slightly in the future.
+          const start = c.currentTime + STOP_LEAD;
+          if (start < fadeEnd) {
+            // Stop came during the fade-in: let that ramp finish, then fade out.
+            gain.gain.linearRampToValueAtTime(0, fadeEnd + FADE_TIME);
+            osc.stop(fadeEnd + FADE_TIME + 0.01);
           } else {
-            gain.gain.cancelScheduledValues(now);
-            gain.gain.setValueAtTime(gain.gain.value, now);
+            // Hold full gain until start, then fade out.
+            gain.gain.linearRampToValueAtTime(MAX_GAIN, start);
+            gain.gain.linearRampToValueAtTime(0, start + FADE_TIME);
+            osc.stop(start + FADE_TIME + 0.01);
           }
-          gain.gain.linearRampToValueAtTime(0, now + FADE_TIME);
-          osc.stop(now + FADE_TIME + 0.01);
         } else {
           // A suspended or closed context plays no sound, so no fade is needed.
           gain.gain.value = 0;
