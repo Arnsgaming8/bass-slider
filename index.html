@@ -280,6 +280,7 @@
           // A suspended or closed context plays no sound, so no fade is needed.
           gain.gain.value = 0;
           osc.stop();
+          cleanup();
         }
       } catch (_) {
         cleanup();
