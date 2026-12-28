@@ -232,14 +232,19 @@
       }
     }
 
+    const FADE_TIME = 0.03; // seconds: short fades stop the speakers from popping
+
     function startSound() {
       const c = getCtx();
       if (c.state === 'suspended') c.resume();
       oscillator = c.createOscillator();
       gainNode = c.createGain();
       oscillator.type = document.querySelector('.wave-btn.active').dataset.wave;
-      oscillator.frequency.setValueAtTime(parseFloat(slider.value), c.currentTime);
-      gainNode.gain.setValueAtTime(0.5, c.currentTime);
+      const now = c.currentTime;
+      oscillator.frequency.setValueAtTime(parseFloat(slider.value), now);
+      // Start silent and fade in, so square and saw waves do not pop.
+      gainNode.gain.setValueAtTime(0, now);
+      gainNode.gain.linearRampToValueAtTime(0.5, now + FADE_TIME);
       oscillator.connect(gainNode);
       gainNode.connect(c.destination);
       oscillator.start();
@@ -247,8 +252,6 @@
       playBtn.textContent = '\u25A0 Stop';
       playBtn.classList.add('playing');
     }
-
-    const FADE_TIME = 0.03; // seconds: short fade-out stops the speaker pop
 
     function stopSound() {
       if (!isPlaying) return;
@@ -272,8 +275,12 @@
       try {
         if (c.state === 'running') {
           const now = c.currentTime;
-          gain.gain.cancelScheduledValues(now);
-          gain.gain.setValueAtTime(gain.gain.value, now);
+          if (typeof gain.gain.cancelAndHoldAtTime === 'function') {
+            gain.gain.cancelAndHoldAtTime(now);
+          } else {
+            gain.gain.cancelScheduledValues(now);
+            gain.gain.setValueAtTime(gain.gain.value, now);
+          }
           gain.gain.linearRampToValueAtTime(0, now + FADE_TIME);
           osc.stop(now + FADE_TIME + 0.01);
         } else {
