@@ -20,6 +20,8 @@
       align-items: center;
     }
     .container {
+      width: 100%;
+      max-width: 680px;
       text-align: center;
       padding: 2rem;
     }
@@ -30,6 +32,7 @@
       margin-bottom: 0.5rem;
       background: linear-gradient(135deg, #f59e0b, #ef4444);
       -webkit-background-clip: text;
+      background-clip: text;
       -webkit-text-fill-color: transparent;
     }
     .subtitle {
@@ -37,17 +40,86 @@
       margin-bottom: 3rem;
       font-size: 0.9rem;
     }
+    .frequency-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+    }
     .frequency-display {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 0.4rem;
       font-size: 5rem;
       font-weight: 800;
       letter-spacing: -0.03em;
-      margin-bottom: 0.5rem;
       font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .freq-input {
+      -webkit-appearance: none;
+      appearance: none;
+      font: inherit;
+      letter-spacing: inherit;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+      background: transparent;
+      border: none;
+      border-bottom: 2px dashed #2c2c2c;
+      border-radius: 0;
+      padding: 0;
+      margin: 0;
+      width: 2.15ch;
+      min-width: 1.5ch;
+      text-align: center;
+      outline: none;
+      caret-color: #f59e0b;
+      transition: border-color 0.2s;
+    }
+    .freq-input:hover {
+      border-bottom-color: #555;
+    }
+    .freq-input:focus {
+      border-bottom-color: #f59e0b;
     }
     .frequency-unit {
       font-size: 1.2rem;
       color: #888;
       font-weight: 400;
+      letter-spacing: 0;
+    }
+    .step-btn {
+      flex: none;
+      width: 3rem;
+      height: 3rem;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #2a2a2a;
+      border-radius: 50%;
+      background: #141414;
+      color: #f59e0b;
+      font-size: 1.6rem;
+      font-weight: 600;
+      line-height: 1;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    .step-btn:hover {
+      border-color: #f59e0b;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.15);
+    }
+    .step-btn:active {
+      transform: scale(0.93);
+      background: #1c1c1c;
+    }
+    .step-btn:focus-visible {
+      outline: 2px solid #f59e0b;
+      outline-offset: 2px;
     }
     .note-label {
       font-size: 1.2rem;
@@ -56,26 +128,51 @@
       min-height: 1.5rem;
     }
     .slider-container {
-      position: relative;
-      width: 600px;
-      max-width: 90vw;
+      width: 100%;
+      max-width: 600px;
       margin: 0 auto 2rem;
+    }
+    .slider-wrap {
+      position: relative;
+      height: 44px;
+      display: flex;
+      align-items: center;
+    }
+    .slider-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 8px;
+      transform: translateY(-50%);
+      border-radius: 4px;
+      background: linear-gradient(to right, #1a1a1a, #333);
+      pointer-events: none;
     }
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
+      position: relative;
+      z-index: 1;
       width: 100%;
-      height: 8px;
-      border-radius: 4px;
-      background: linear-gradient(to right, #1a1a1a, #333);
-      outline: none;
+      height: 44px;
+      margin: 0;
+      background: transparent;
       cursor: pointer;
+      outline: none;
+      touch-action: pan-y;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 44px;
+      background: transparent;
     }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       width: 24px;
       height: 24px;
+      margin-top: 10px;
       border-radius: 50%;
+      border: none;
       background: linear-gradient(135deg, #f59e0b, #ef4444);
       cursor: pointer;
       box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
@@ -83,6 +180,10 @@
     }
     input[type="range"]::-webkit-slider-thumb:hover {
       box-shadow: 0 0 30px rgba(239, 68, 68, 0.6);
+    }
+    input[type="range"]::-moz-range-track {
+      height: 44px;
+      background: transparent;
     }
     input[type="range"]::-moz-range-thumb {
       width: 24px;
@@ -92,6 +193,11 @@
       cursor: pointer;
       border: none;
       box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+    }
+    input[type="range"]:focus-visible {
+      outline: 2px solid #f59e0b;
+      outline-offset: 2px;
+      border-radius: 8px;
     }
     .controls {
       display: flex;
@@ -122,13 +228,14 @@
     .markers {
       display: flex;
       justify-content: space-between;
-      padding: 0.5rem 0;
+      padding: 0.15rem 0 0;
       font-size: 0.75rem;
       color: #555;
     }
     .wave-selector {
       display: flex;
       justify-content: center;
+      flex-wrap: wrap;
       gap: 0.5rem;
       margin-bottom: 2rem;
     }
@@ -151,6 +258,31 @@
       border-color: transparent;
       color: #fff;
     }
+    @media (max-width: 420px) {
+      .container {
+        padding: 1.5rem 1rem;
+      }
+      h1 {
+        font-size: 2.1rem;
+      }
+      .subtitle {
+        margin-bottom: 2rem;
+      }
+      .frequency-row {
+        gap: 0.6rem;
+      }
+      .frequency-display {
+        font-size: 4.2rem;
+      }
+      .frequency-unit {
+        font-size: 1rem;
+      }
+      .step-btn {
+        width: 2.75rem;
+        height: 2.75rem;
+        font-size: 1.4rem;
+      }
+    }
   </style>
 </head>
 <body>
@@ -158,21 +290,42 @@
     <h1>Bass Slider</h1>
     <p class="subtitle">slide to feel the low end</p>
 
-    <div class="frequency-display">
-      <span id="freqDisplay">50</span>
-      <span class="frequency-unit">Hz</span>
+    <div class="frequency-row">
+      <button class="step-btn" id="lowerBtn" type="button" aria-label="Lower the rate by 1 Hz">&minus;</button>
+      <div class="frequency-display">
+        <input
+          id="freqInput"
+          class="freq-input"
+          type="text"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          maxlength="3"
+          autocomplete="off"
+          spellcheck="false"
+          enterkeyhint="done"
+          value="50"
+          title="Tap to type a rate"
+          aria-label="Rate in Hz"
+        />
+        <span class="frequency-unit">Hz</span>
+      </div>
+      <button class="step-btn" id="raiseBtn" type="button" aria-label="Raise the rate by 1 Hz">+</button>
     </div>
-    <div class="note-label" id="noteLabel">G&vellip;</div>
+    <div class="note-label" id="noteLabel">G1</div>
 
     <div class="slider-container">
-      <input
-        type="range"
-        id="freqSlider"
-        min="20"
-        max="400"
-        value="50"
-        step="1"
-      />
+      <div class="slider-wrap">
+        <div class="slider-track" aria-hidden="true"></div>
+        <input
+          type="range"
+          id="freqSlider"
+          min="20"
+          max="400"
+          value="50"
+          step="1"
+          aria-label="Rate in Hz"
+        />
+      </div>
       <div class="markers">
         <span>20 Hz</span>
         <span>100</span>
@@ -194,23 +347,40 @@
     </div>
   </div>
 
+  <!-- Silent loop: keeps the media session (and the speaker's play/pause button) connected. -->
+  <audio id="carrier" loop preload="auto" src="data:audio/wav;base64,UklGRsQPAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YaAPAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA"></audio>
+
   <script>
     let ctx = null;
     let oscillator = null;
     let gainNode = null;
     let isPlaying = false;
     let fadeInStart = 0; // context time when the gain fade-in began
+    let resumeOnContextRunning = false; // the system paused us; play again when it resumes
+    let lastMediaActionAt = -Infinity;
+    let metaTimer = null;
+    let rateBeforeEdit = 50; // rate to go back to when Escape cancels typing
+
+    const MIN_RATE = 20;
+    const MAX_RATE = 400;
 
     const slider = document.getElementById('freqSlider');
-    const freqDisplay = document.getElementById('freqDisplay');
+    const freqInput = document.getElementById('freqInput');
     const noteLabel = document.getElementById('noteLabel');
     const playBtn = document.getElementById('playBtn');
     const waveBtns = document.querySelectorAll('.wave-btn');
+    const lowerBtn = document.getElementById('lowerBtn');
+    const raiseBtn = document.getElementById('raiseBtn');
+    const carrier = document.getElementById('carrier');
 
     const notes = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const waveLabels = { sine: 'Sine', square: 'Square', sawtooth: 'Saw', triangle: 'Triangle' };
 
     function getCtx() {
-      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (!ctx) {
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        ctx.addEventListener('statechange', onCtxStateChange);
+      }
       return ctx;
     }
 
@@ -219,33 +389,248 @@
       const A4 = 440;
       const semitones = 12 * Math.log2(freq / A4);
       const rounded = Math.round(semitones);
-      const octave = Math.floor((rounded + 69) / 12) - 1;
-      const noteIdx = ((rounded % 12) + 12) % 12;
+      const midi = rounded + 69;
+      const octave = Math.floor(midi / 12) - 1;
+      const noteIdx = ((midi % 12) + 12) % 12;
       return notes[noteIdx] + octave;
     }
 
-    function updateDisplay() {
-      const freq = parseFloat(slider.value);
-      freqDisplay.textContent = freq;
+    function currentRate() {
+      return parseFloat(slider.value);
+    }
+
+    function currentWave() {
+      return document.querySelector('.wave-btn.active').dataset.wave;
+    }
+
+    // ---- Rate controls: slider, -/+ buttons, and typing the big Hz number ----
+
+    function fitFreqInput() {
+      freqInput.style.width = (freqInput.value.length + 0.15) + 'ch';
+    }
+
+    function showRate(freq) {
+      freqInput.value = freq;
+      fitFreqInput();
       noteLabel.textContent = freqToNote(freq);
       if (isPlaying && oscillator) {
         oscillator.frequency.setValueAtTime(freq, getCtx().currentTime);
       }
+      scheduleMetadataUpdate();
     }
 
+    function setRate(value) {
+      let freq = Math.round(Number(value));
+      if (!Number.isFinite(freq)) return;
+      freq = Math.min(MAX_RATE, Math.max(MIN_RATE, freq));
+      slider.value = freq;
+      showRate(freq);
+    }
+
+    slider.addEventListener('input', () => {
+      showRate(Math.round(parseFloat(slider.value)));
+    });
+
+    freqInput.addEventListener('focus', () => {
+      rateBeforeEdit = currentRate();
+      freqInput.select();
+    });
+
+    freqInput.addEventListener('input', () => {
+      const digits = freqInput.value.replace(/\D/g, '').slice(0, 3);
+      if (freqInput.value !== digits) freqInput.value = digits;
+      fitFreqInput();
+      if (digits === '') return;
+      const typed = parseInt(digits, 10);
+      // Apply as soon as the typed number is a rate we can play.
+      if (typed >= MIN_RATE && typed <= MAX_RATE) setRate(typed);
+    });
+
+    freqInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        freqInput.blur();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        setRate(rateBeforeEdit);
+        freqInput.blur();
+      }
+    });
+
+    freqInput.addEventListener('blur', () => {
+      const typed = parseInt(freqInput.value.replace(/\D/g, ''), 10);
+      if (Number.isFinite(typed)) {
+        setRate(typed);
+      } else {
+        freqInput.value = slider.value;
+        fitFreqInput();
+      }
+    });
+
+    // One tap on - or + moves the rate by 1 Hz. Holding repeats.
+    function bindStepButton(btn, delta) {
+      let holdTimer = null;
+      let repeatTimer = null;
+      let suppressClick = false;
+      const step = () => setRate(currentRate() + delta);
+      const stopHold = () => {
+        clearTimeout(holdTimer);
+        clearInterval(repeatTimer);
+        holdTimer = null;
+        repeatTimer = null;
+      };
+      btn.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        suppressClick = false;
+        stopHold();
+        holdTimer = setTimeout(() => {
+          suppressClick = true;
+          step();
+          repeatTimer = setInterval(step, 60);
+        }, 400);
+      });
+      btn.addEventListener('pointerup', stopHold);
+      btn.addEventListener('pointercancel', stopHold);
+      btn.addEventListener('pointerleave', stopHold);
+      window.addEventListener('blur', stopHold);
+      btn.addEventListener('click', () => {
+        if (suppressClick) {
+          suppressClick = false;
+          return;
+        }
+        step();
+      });
+    }
+
+    bindStepButton(lowerBtn, -1);
+    bindStepButton(raiseBtn, 1);
+
+    // ---- Sound ----
     const FADE_TIME = 0.03; // seconds: short fades stop the speakers from popping
     const STOP_LEAD = 0.01; // seconds: start the fade-out just ahead of the audio thread
     const MAX_GAIN = 0.5;
 
+    // ---- Media session: phone, lock screen and Bluetooth speakers (like JBL)
+    // start and stop the tone with their play/pause button. ----
+    const hasMediaSession = 'mediaSession' in navigator;
+
+    function updateMediaMetadata() {
+      if (!hasMediaSession || typeof MediaMetadata === 'undefined') return;
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: 'Bass Slider',
+          artist: currentRate() + ' Hz \u00B7 ' + (waveLabels[currentWave()] || currentWave()),
+        });
+      } catch (_) {}
+    }
+
+    function scheduleMetadataUpdate() {
+      if (!hasMediaSession || metaTimer) return;
+      metaTimer = setTimeout(() => {
+        metaTimer = null;
+        updateMediaMetadata();
+      }, 150);
+    }
+
+    function setMediaPlaybackState(state) {
+      if (!hasMediaSession) return;
+      try { navigator.mediaSession.playbackState = state; } catch (_) {}
+    }
+
+    // A silent looping audio element holds the media session open in a paused
+    // state, so the speaker's play button can start the tone again later.
+    function carrierPlay() {
+      if (!carrier) return;
+      try {
+        const p = carrier.play();
+        if (p && p.catch) p.catch(() => {});
+      } catch (_) {}
+    }
+
+    function carrierPause() {
+      if (!carrier) return;
+      try { carrier.pause(); } catch (_) {}
+    }
+
+    function markMediaAction() {
+      lastMediaActionAt = performance.now();
+    }
+
+    function setupMediaSession() {
+      if (hasMediaSession) {
+        const handlers = {
+          play: () => { markMediaAction(); if (!isPlaying) startSound(); },
+          pause: () => { markMediaAction(); if (isPlaying) stopSound(); },
+          stop: () => { markMediaAction(); if (isPlaying) stopSound(); },
+        };
+        for (const action of Object.keys(handlers)) {
+          try { navigator.mediaSession.setActionHandler(action, handlers[action]); } catch (_) {}
+        }
+      }
+      updateMediaMetadata();
+    }
+
+    if (carrier) {
+      // Keep the tone in sync if playback is paused or resumed from outside the
+      // page, for example another app taking the audio focus.
+      carrier.addEventListener('pause', () => {
+        if (isPlaying && carrier.paused) stopSound();
+      });
+      carrier.addEventListener('play', () => {
+        if (!isPlaying && !carrier.paused) startSound();
+      });
+    }
+
+    // Media keys on a keyboard reach the page directly in some browsers.
+    window.addEventListener('keydown', (e) => {
+      if (e.repeat) return;
+      let action = null;
+      if (e.key === 'MediaPlayPause' || e.keyCode === 179) action = 'toggle';
+      else if (e.key === 'MediaPlay' || e.keyCode === 176) action = 'play';
+      else if (e.key === 'MediaPause' || e.keyCode === 177) action = 'pause';
+      else if (e.key === 'MediaStop' || e.keyCode === 178) action = 'stop';
+      if (!action) return;
+      e.preventDefault();
+      // Do not run the same press twice when it also went through the media session.
+      if (performance.now() - lastMediaActionAt < 250) return;
+      if (action === 'toggle') {
+        togglePlay();
+      } else if (action === 'play') {
+        if (!isPlaying) startSound();
+      } else if (isPlaying) {
+        stopSound();
+      }
+    });
+
+    function onCtxStateChange() {
+      if (ctx.state === 'running') {
+        if (resumeOnContextRunning && !isPlaying) {
+          resumeOnContextRunning = false;
+          startSound();
+        }
+      } else if (isPlaying) {
+        // The system paused our audio (a phone call, or a remote pause on a
+        // browser that suspends Web Audio itself instead of using the handlers).
+        resumeOnContextRunning = true;
+        stopSound(true);
+      }
+    }
+
     function startSound() {
+      if (isPlaying) return;
+      // Safari: play as media audio so it works with the silent switch on and
+      // keeps the speaker's play/pause button connected.
+      try {
+        if (navigator.audioSession) navigator.audioSession.type = 'playback';
+      } catch (_) {}
       const c = getCtx();
       if (c.state === 'suspended') c.resume();
       oscillator = c.createOscillator();
       gainNode = c.createGain();
-      oscillator.type = document.querySelector('.wave-btn.active').dataset.wave;
+      oscillator.type = currentWave();
       const now = c.currentTime;
       fadeInStart = now;
-      oscillator.frequency.setValueAtTime(parseFloat(slider.value), now);
+      oscillator.frequency.setValueAtTime(currentRate(), now);
       // Start silent and fade in, so square and saw waves do not pop.
       gainNode.gain.setValueAtTime(0, now);
       gainNode.gain.linearRampToValueAtTime(MAX_GAIN, now + FADE_TIME);
@@ -253,15 +638,23 @@
       gainNode.connect(c.destination);
       oscillator.start();
       isPlaying = true;
+      resumeOnContextRunning = false;
       playBtn.textContent = '\u25A0 Stop';
       playBtn.classList.add('playing');
+      updateMediaMetadata();
+      setMediaPlaybackState('playing');
+      carrierPlay();
     }
 
-    function stopSound() {
+    function stopSound(fromSystem = false) {
       if (!isPlaying) return;
       isPlaying = false;
       playBtn.textContent = '\u25B6 Play';
       playBtn.classList.remove('playing');
+      if (!fromSystem) resumeOnContextRunning = false;
+
+      setMediaPlaybackState('paused');
+      carrierPause();
 
       const osc = oscillator;
       const gain = gainNode;
@@ -315,8 +708,6 @@
     playBtn.addEventListener('click', togglePlay);
     playBtn.addEventListener('touchend', (e) => { e.preventDefault(); togglePlay(); });
 
-    slider.addEventListener('input', updateDisplay);
-
     waveBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         waveBtns.forEach((b) => b.classList.remove('active'));
@@ -324,10 +715,12 @@
         if (isPlaying && oscillator) {
           oscillator.type = btn.dataset.wave;
         }
+        scheduleMetadataUpdate();
       });
     });
 
-    updateDisplay();
+    setupMediaSession();
+    showRate(parseFloat(slider.value));
   </script>
 </body>
 </html>
